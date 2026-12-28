@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIKZIT: Resize your photo or signature for online forms</title>
+<meta name="description" content="Resize a photo, signature or thumb impression to the pixel and KB limits of an online form. Files stay on your device.">
+<style>
+:root{--ink:#0b2e25;--soft:#2f4b42;--glass:rgba(255,255,255,.45);--edge:rgba(255,255,255,.75);--tint:#0b5c45;--b1:#8ee8c4;--b2:#a9d4ff;--b3:#e6f7ee;--ok:#075c3e;--bad:#a81f31;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--ink:#f2fff9;--soft:#c3ded3;--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.2);--tint:#1f8a68;--b1:#0d5a43;--b2:#173a66;--b3:#06120f;--ok:#6ee0ae;--bad:#ff9aa5;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,Manrope,sans-serif;background:radial-gradient(circle at 10% 12%,var(--b1),transparent 45%),radial-gradient(circle at 95% 45%,var(--b2),transparent 50%),radial-gradient(circle at 20% 90%,var(--b1),transparent 45%),var(--b3) fixed}
+main{max-width:440px;margin:auto;padding:20px 16px;text-align:center}
+header,section{background:var(--glass);border:1px solid var(--edge);border-radius:28px;padding:22px 20px;margin-bottom:14px;-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:0 20px 40px -24px rgba(0,30,20,.5)}
+h1{margin:0 0 6px;font-size:1.9rem}
+p{margin:0;color:var(--soft)}
+input,select{width:100%;padding:11px;font:inherit;border-radius:14px;border:1px solid var(--edge);background:var(--glass);color:var(--ink)}
+option{background:#fff;color:#000}
+.wrap{position:relative;width:220px;margin:14px auto}
+.box{display:flex;align-items:center;justify-content:center;aspect-ratio:7/9;padding:8px;border-radius:22px;border:1px solid var(--edge);background:var(--glass);font-weight:700;cursor:pointer}
+.box input{position:absolute;opacity:0;width:1px;height:1px}
+.box img{max-width:100%;max-height:100%}
+#rm{position:absolute;top:-10px;right:-10px;width:34px;height:34px;border-radius:50%;border:0;background:#b42335;color:#fff;font-size:22px;line-height:1;cursor:pointer}
+#info{font-size:.9rem;margin-bottom:6px}
+summary,#dl{display:block;list-style:none;padding:13px;border-radius:999px;background:var(--tint);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+summary::-webkit-details-marker{display:none}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;text-align:left;font-size:.85rem}
+#st{margin:12px 0;font-weight:700}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.box:focus-within,summary:focus-visible,#dl:focus-visible,#rm:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+[hidden]{display:none!important}
+summary,#dl,#type,#rm{-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -6px 12px rgba(0,40,28,.18),0 10px 22px -10px rgba(0,40,28,.55);transition:transform .15s}
+summary,#dl{border:1px solid rgba(255,255,255,.5);background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 55%),rgba(11,92,69,.82);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#type{border-radius:999px;padding:13px 18px;font-weight:700;cursor:pointer}
+#rm{border:1px solid rgba(255,255,255,.7);background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 55%),rgba(180,35,53,.85)}
+summary:active,#dl:active,#rm:active{transform:scale(.96)}
+@media(prefers-reduced-motion:reduce){summary,#dl,#rm{transition:none}}
+summary,#dl,#type,#rm{position:relative;border:1px solid var(--edge);background:var(--glass);color:var(--ink);text-shadow:none;-webkit-backdrop-filter:blur(10px) saturate(220%);backdrop-filter:blur(10px) saturate(220%);box-shadow:inset 1.5px 1.5px 1px -1px #fff,inset -1.5px -1.5px 1px -1px #fff,inset 0 0 14px rgba(255,255,255,.35),0 8px 24px -10px rgba(0,30,20,.45);letter-spacing:.02em}
+summary::before,#dl::before{content:"";position:absolute;left:18px;right:18px;top:3px;height:38%;border-radius:999px;background:rgba(255,255,255,.35);filter:blur(3px);pointer-events:none}
+#rm{position:absolute;color:var(--bad)}
+@media(prefers-color-scheme:dark){summary,#dl,#type,#rm{box-shadow:inset 1px 1px 1px -.5px rgba(255,255,255,.6),inset -1px -1px 1px -.5px rgba(255,255,255,.35),inset 0 0 14px rgba(255,255,255,.08),0 8px 24px -10px #000}summary::before,#dl::before{background:rgba(255,255,255,.1)}}
+#dd{position:relative}
+#tbtn,#menu button{font:inherit;font-weight:700;color:var(--ink);cursor:pointer}
+#tbtn{display:flex;justify-content:space-between;width:100%;padding:13px 18px;border-radius:999px;border:1px solid var(--edge);background:var(--glass);box-shadow:inset 1.5px 1.5px 1px -1px var(--edge),0 8px 24px -10px rgba(0,30,20,.45)}
+#menu{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 6px);padding:6px;border-radius:24px;border:1px solid var(--edge);background:color-mix(in srgb,var(--b3) 95%,transparent);-webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);box-shadow:0 18px 36px -14px rgba(0,30,20,.55)}
+#menu button{display:block;width:100%;padding:12px;border:0;border-radius:999px;background:transparent}
+#menu button[aria-pressed=true],#menu button:hover{background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge)}
+#dd button:focus-visible{outline:3px solid var(--tint)}
+section{position:relative;z-index:1}
+.wrap{width:100%;margin:18px auto}
+.box{font-size:1.6rem}
+.box img{width:100%;height:100%;object-fit:contain}
+h1{font-size:2.2rem}
+p,#info{font-size:1.1rem}
+#st{font-size:1.2rem}
+.fields{font-size:1rem}
+#rm{width:42px;height:42px;font-size:28px}
+main{max-width:760px}
+#dd,details,#dl{max-width:368px;margin-left:auto;margin-right:auto}
+.box{aspect-ratio:auto;height:min(460px,115vw)}
+@media(min-width:720px){
+main{max-width:880px}
+section{display:grid;grid-template-columns:1.2fr 1fr;grid-template-rows:auto auto auto auto 1fr;column-gap:26px;align-items:start}
+section>*{grid-column:2;min-width:0;width:100%}
+section>.wrap{grid-column:1;grid-row:1/span 5;margin:0}
+.box{height:460px}
+}
+#menu{position:static;margin-top:8px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--edge)}
+main{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+section{flex:1}
+@media(min-width:720px){
+main{max-width:1100px}
+header{padding:16px 20px}
+section{grid-template-columns:1.3fr 1fr;grid-template-rows:1fr repeat(5,auto) 1fr}
+section>.wrap{grid-row:1/-1;align-self:stretch;display:flex;flex-direction:column}
+.box{flex:1;height:auto;min-height:420px;position:relative;overflow:hidden}
+.box img{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px)}
+#dd{grid-row:2}#info{grid-row:3}details{grid-row:4}#st{grid-row:5}#dl{grid-row:6}
+}
+#dd{margin-bottom:12px}
+details{margin-top:12px}
+#menu{position:absolute;top:100%;margin-top:6px;z-index:20;background:color-mix(in srgb,var(--b3) 90%,transparent)}
+section{-webkit-backdrop-filter:none;backdrop-filter:none}
+#menu{background:linear-gradient(135deg,color-mix(in srgb,var(--b1) 8%,transparent),color-mix(in srgb,var(--b2) 8%,transparent));-webkit-backdrop-filter:blur(14px) saturate(200%);backdrop-filter:blur(14px) saturate(200%);border:1px solid var(--edge);box-shadow:inset 1px 1px 1px var(--edge),0 18px 36px -14px rgba(0,20,15,.6)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;900&display=swap">
+<style>
+body,button,input,select{font-family:Figtree,-apple-system,BlinkMacSystemFont,sans-serif}
+h1{font-weight:800;letter-spacing:-.025em}
+summary,#dl,#tbtn{letter-spacing:.01em;overflow:hidden;transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s,filter .25s}
+summary,#dl{position:relative}
+summary::after,#dl::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);transition:left .6s;pointer-events:none}
+summary:hover::after,#dl:hover::after{left:130%}
+summary:hover,#dl:hover,#tbtn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+summary:active,#dl:active,#tbtn:active,#menu button:active{transform:scale(.95)}
+#menu button{transition:transform .15s,background .2s}
+#rm{transition:transform .25s}
+#rm:hover{transform:rotate(90deg) scale(1.1)}
+#menu:not([hidden]),details[open] .fields,#dl:not([hidden]){animation:pop .3s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>.box img{object-fit:scale-down}h1{font-weight:900;letter-spacing:-.035em}
+#rm{top:12px;right:12px;width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;z-index:2;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.6);color:#fff;box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}
+#rm:hover{background:#b42335;transform:scale(1.08)}
+#menu button{margin:0 0 8px}
+#menu button:last-child{margin-bottom:0}
+#menu button:hover{transform:none}
+#rm,#rm:hover{border:1px solid var(--edge);background:var(--glass);color:var(--bad);box-shadow:inset 1.5px 1.5px 1px -1px var(--edge),inset -1.5px -1.5px 1px -1px var(--edge),0 8px 24px -10px rgba(0,30,20,.45);-webkit-backdrop-filter:blur(10px) saturate(220%);backdrop-filter:blur(10px) saturate(220%)}
+.bar{position:sticky;top:0;z-index:30;display:flex;align-items:center;padding:12px clamp(16px,4vw,40px);background:var(--glass);border-bottom:1px solid var(--edge);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+.logo{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:900;font-size:1.4rem;letter-spacing:.06em}
+main{min-height:calc(100vh - 61px);min-height:calc(100dvh - 61px)}
+.logo{border:0;background:none;padding:0;font-family:inherit;cursor:pointer}
+.logo svg{transition:transform .25s}
+.logo:hover svg,.logo:active svg{transform:rotate(-8deg) scale(1.08)}
+.logo:focus-visible{outline:3px solid var(--tint);outline-offset:4px;border-radius:12px}
+.name{display:inline-flex}
+.name span{display:inline-block;animation:rise .6s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*90ms)}
+.name i{display:inline-block;font-style:normal}
+.logo:hover .name i,.logo:focus-visible .name i{animation:wave .5s ease calc(var(--i)*60ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px) rotate(8deg)}}
+@keyframes wave{50%{transform:translateY(-6px);color:var(--ok)}}
+#exam div{display:flex;gap:8px}
+#exam button{flex:1;padding:10px;font:inherit;font-weight:700;border-radius:999px;border:1px solid var(--edge);background:var(--glass);color:var(--ink);cursor:pointer;transition:transform .15s}
+#exam button[aria-pressed=true]{background:var(--tint);color:#fff}
+#exam button:active{transform:scale(.95)}
+#exam small{display:block;margin:6px 0 10px;color:var(--soft)}
+#exam{max-width:368px;width:100%;margin:0 auto}
+@media(min-width:720px){section{grid-template-rows:1fr repeat(6,auto) 1fr}#exam{grid-row:2}#dd{grid-row:3}#info{grid-row:4}details{grid-row:5}#st{grid-row:6}#dl{grid-row:7}}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Main">
+<button type="button" class="logo" onclick="location.reload()" aria-label="FIKZIT, refresh page" title="Refresh">
+<svg viewBox="0 0 36 36" width="38" height="38" aria-hidden="true"><rect width="36" height="36" rx="11" fill="#0b7a58"/><path d="M9 27V9h13M9 17.500h8" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 18h10L18 27h10" fill="none" stroke="#8ee8c4" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span class="name" aria-hidden="true"><span style="--i:0"><i>F</i></span><span style="--i:1"><i>I</i></span><span style="--i:2"><i>K</i></span><span style="--i:3"><i>Z</i></span><span style="--i:4"><i>I</i></span><span style="--i:5"><i>T</i></span></span></button>
+</nav>
+<main>
+<header><h1>Resize for your form</h1><p>Choose a type, add your image, download. Your files stay on your device.</p></header>
+<section>
+<select id="type" aria-label="What are you resizing?"><option value="photo">Photo</option><option value="signature">Signature</option><option value="thumb">Thumb impression</option></select>
+<div id="exam" role="group" aria-label="Exam"><div><button type="button" data-e="ibps" aria-pressed="true">IBPS (bank)</button><button type="button" data-e="ssc" aria-pressed="false">SSC</button></div><small id="note"></small></div>
+<div id="dd"><button type="button" id="tbtn" aria-expanded="false"><span>Photo</span><span aria-hidden="true">▾</span></button><div id="menu" hidden></div></div>
+<div class="wrap">
+<label class="box"><span id="hint">Choose image</span><img id="img" alt="Resized image" hidden><input id="file" type="file" accept="image/*"></label>
+<button type="button" id="rm" aria-label="Remove picture" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+</div>
+<div id="info" hidden></div>
+<details><summary>Resize</summary>
+<div class="fields">
+<label>Width (px)<input id="w" type="number" min="1"></label>
+<label>Height (px)<input id="h" type="number" min="1"></label>
+<label>Min KB<input id="min" type="number" min="0"></label>
+<label>Max KB<input id="max" type="number" min="1"></label>
+</div></details>
+<p id="st" role="status"></p>
+<a id="dl" hidden>Download</a>
+</section>
+<p>Your best resizer is here!</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const exams={ibps:{photo:[200,230,20,50],signature:[140,60,10,20],thumb:[240,240,20,50]},ssc:{signature:[709,236,10,20]}};
+let exam="ibps";
+let source=null,run=0,url="",pick=0;
+const say=(t,c="")=>{$("st").textContent=t;$("st").className=c};
+const toBlob=(c,q)=>new Promise(r=>c.toBlob(r,"image/jpeg",q));
+async function pad(blob,target){
+  let extra=target-blob.size;
+  if(extra<=0)return blob;
+  const b=new Uint8Array(await blob.arrayBuffer());
+  const pos=(b[2]===255&&b[3]===224)?4+b[4]*256+b[5]:2;
+  const parts=[b.slice(0,pos)];
+  while(extra>0){
+    const n=Math.max(0,Math.min(extra-4,65533)),s=new Uint8Array(n+4);
+    s.set([255,254,(n+2)>>8,(n+2)&255]);
+    parts.push(s);extra-=n+4;
+  }
+  parts.push(b.slice(pos));
+  return new Blob(parts,{type:"image/jpeg"});
+}
+function sharpen(g,W,H,a){
+  const d=g.getImageData(0,0,W,H),p=d.data,o=p.slice();
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)for(let ch=0;ch<3;ch++){
+    const i=(y*W+x)*4+ch;
+    p[i]=o[i]*(1+4*a)-a*(o[i-4]+o[i+4]+o[i-W*4]+o[i+W*4]);
+  }
+  g.putImageData(d,0,0);
+}
+async function make(){
+  const id=++run;
+  $("dl").hidden=true;$("rm").hidden=!source;
+  if(!source){$("img").hidden=true;$("hint").hidden=false}
+  if(!source)return say("");
+  const [W,H,min,max]=["w","h","min","max"].map(k=>Number($(k).value));
+  if(!(W>=1&&H>=1&&W<=4000&&H<=4000&&min>=0&&max>0&&min<=max&&max<=5000))return say("Check the numbers: sizes up to 4000 px, and Min KB must not exceed Max KB.","bad");
+  const c=document.createElement("canvas");c.width=Math.round(W);c.height=Math.round(H);
+  const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality="high";
+  const k=($("type").value==="photo"?Math.max:Math.min)(c.width/source.width,c.height/source.height);
+  const w=source.width*k,h=source.height*k;
+  // shrink in halves so fine detail survives large reductions
+  let step=source,sw=source.width,sh=source.height;
+  while(sw/2>=w&&sh/2>=h){
+    const t=document.createElement("canvas");t.width=sw=Math.round(sw/2);t.height=sh=Math.round(sh/2);
+    const tg=t.getContext("2d");tg.fillStyle="#fff";tg.fillRect(0,0,sw,sh);tg.imageSmoothingQuality="high";tg.drawImage(step,0,0,sw,sh);step=t;
+  }
+  g.drawImage(step,(c.width-w)/2,(c.height-h)/2,w,h);
+  if(k<1)sharpen(g,c.width,c.height,.3);
+  // show the new size at once, then fit the KB limits
+  $("img").src=c.toDataURL("image/jpeg",.92);$("img").hidden=false;$("hint").hidden=true;
+  let lo=.05,hi=1,best=null;
+  for(let i=0;i<8;i++){
+    if(id!==run)return;
+    const m=(lo+hi)/2,b=await toBlob(c,m);
+    if(b.size<=max*1024){best=b;lo=m}else hi=m;
+  }
+  if(!best)best=await toBlob(c,.05);
+  best=await pad(best,Math.ceil(min*1024));
+  if(id!==run)return;
+  if(url)URL.revokeObjectURL(url);
+  url=URL.createObjectURL(best);
+  $("img").src=url;$("img").hidden=false;$("hint").hidden=true;
+  const kb=(best.size/1024).toFixed(1),fits=best.size<=max*1024&&best.size>=min*1024;
+  say(fits?`Fits: ${c.width} × ${c.height} px, ${kb} KB`:`Does not fit: ${kb} KB. Reduce the width and height, or check the KB limits.`,fits?"ok":"bad");
+  if(fits){$("dl").href=url;$("dl").download=$("type").value+".jpg";$("dl").hidden=false}
+}
+function preset(){
+  ["w","h","min","max"].forEach((k,i)=>$(k).value=exams[exam][$("type").value][i]);
+  make();
+}
+function clear(){
+  pick++;source=null;$("file").value="";$("info").hidden=true;make();
+}
+$("type").onchange=preset;
+["w","h","min","max"].forEach(k=>$(k).oninput=make);
+$("rm").onclick=clear;
+$("file").onchange=()=>{
+  const f=$("file").files[0];if(!f)return;
+  const id=++pick,u=URL.createObjectURL(f),i=new Image();
+  i.onload=()=>{
+    URL.revokeObjectURL(u);if(id!==pick)return;
+    source=i;
+    while(Math.max(source.width,source.height)>3000){
+      const t=document.createElement("canvas");t.width=Math.round(source.width/2);t.height=Math.round(source.height/2);
+      const tg=t.getContext("2d");tg.fillStyle="#fff";tg.fillRect(0,0,t.width,t.height);tg.imageSmoothingQuality="high";tg.drawImage(source,0,0,t.width,t.height);source=t;
+    }
+    $("info").textContent=`Your image: ${i.naturalWidth} × ${i.naturalHeight} px, ${f.size<1048576?(f.size/1024).toFixed(1)+" KB":(f.size/1048576).toFixed(2)+" MB"}`;
+    $("info").hidden=false;make();
+  };
+  i.onerror=()=>{URL.revokeObjectURL(u);if(id!==pick)return;clear();say("This image could not be opened. Try a JPG or PNG.","bad")};
+  i.src=u;
+};
+preset();
+const tb=$("tbtn"),menu=$("menu"),sel=$("type");
+const toggle=open=>{menu.hidden=!open;tb.setAttribute("aria-expanded",open)};
+sel.hidden=true;
+[...sel.options].forEach(o=>{
+  const b=document.createElement("button");b.type="button";b.textContent=o.text;b.setAttribute("aria-pressed",o.value===sel.value);
+  b.onclick=()=>{sel.value=o.value;tb.firstChild.textContent=o.text;[...menu.children].forEach(x=>x.setAttribute("aria-pressed",x===b));toggle(false);tb.focus();preset()};
+  menu.append(b);
+});
+tb.onclick=()=>toggle(menu.hidden);
+document.addEventListener("click",e=>{if(!$("dd").contains(e.target))toggle(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")toggle(false)});
+const notes={ibps:"Check your notification. Some forms take the photo live.",ssc:"SSC takes your photo live, so only the signature is uploaded."};
+const examButtons=[...document.querySelectorAll("#exam button")];
+$("note").textContent=notes.ibps;
+examButtons.forEach(b=>b.onclick=()=>{
+  exam=b.dataset.e;
+  examButtons.forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("note").textContent=notes[exam];
+  [...sel.options].forEach((o,n)=>menu.children[n].hidden=!exams[exam][o.value]);
+  if(!exams[exam][sel.value])menu.children[1].click();else preset();
+  b.focus();
+});
+</script>
+</body>
+</html>
